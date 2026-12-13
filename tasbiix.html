@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tasbiix Huda-Saed</title>
+<style>
+  :root {
+    --bg: #eef4f2;
+    --surface: #ffffff;
+    --text: #17302a;
+    --muted: #678078;
+    --accent: #176b5b;
+    --line: #d4e2de;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1a17;
+      --surface: #182622;
+      --text: #e6f2ee;
+      --muted: #86a39a;
+      --accent: #46c2a6;
+      --line: #264038;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  main {
+    max-width: 520px; margin: 0 auto; min-height: 100%;
+    padding: 24px 16px 32px; display: flex; flex-direction: column; align-items: center;
+  }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; align-self: flex-start; }
+  .sub { color: var(--muted); margin: 0 0 24px; align-self: flex-start; font-size: .95rem; }
+  .targets { display: flex; gap: 8px; margin-bottom: 28px; }
+  .targets button {
+    font: inherit; padding: 8px 16px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+  }
+  .targets button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  #tap {
+    width: min(78vw, 300px); height: min(78vw, 300px);
+    border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--surface); color: var(--text);
+    box-shadow: 0 0 0 8px var(--line);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: transform .08s ease;
+    touch-action: manipulation;
+  }
+  #tap:active { transform: scale(.96); }
+  #tap.full { box-shadow: 0 0 0 8px var(--accent); }
+  #count { font-size: 4.5rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  #of { color: var(--muted); margin-top: 8px; }
+  .meta { margin-top: 28px; color: var(--muted); text-align: center; }
+  .meta strong { color: var(--text); }
+  .reset {
+    margin-top: 20px; font: inherit; cursor: pointer;
+    background: transparent; border: 1px solid var(--line); color: var(--muted);
+    padding: 10px 22px; border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tasbiix Huda-Saed</h1>
+  <p class="sub">Taabo goobta weyn si aad u tirisid.</p>
+
+  <div class="targets" id="targets">
+    <button data-t="33" class="on">33</button>
+    <button data-t="99">99</button>
+    <button data-t="100">100</button>
+  </div>
+
+  <button id="tap" aria-label="Tiri">
+    <span id="count">0</span>
+    <span id="of">ka mid ah 33</span>
+  </button>
+
+  <p class="meta">Wadarta guud: <strong id="total">0</strong></p>
+  <button class="reset" id="reset">Dib u bilow</button>
+</main>
+
+<script>
+  const KEY = "tasbiix-v1";
+  let state = { count: 0, target: 33, total: 0 };
+  try { state = Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+
+  const $ = (id) => document.getElementById(id);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  function render() {
+    $("count").textContent = state.count;
+    $("of").textContent = "ka mid ah " + state.target;
+    $("total").textContent = state.total;
+    $("tap").classList.toggle("full", state.count >= state.target);
+    document.querySelectorAll("#targets button").forEach(b =>
+      b.classList.toggle("on", Number(b.dataset.t) === state.target));
+  }
+
+  $("tap").onclick = () => {
+    state.count++;
+    state.total++;
+    if (state.count === state.target && navigator.vibrate) navigator.vibrate(200);
+    else if (navigator.vibrate) navigator.vibrate(15);
+    if (state.count > state.target) state.count = 1;
+    save(); render();
+  };
+
+  $("targets").onclick = (e) => {
+    const t = Number(e.target.dataset.t);
+    if (!t) return;
+    state.target = t;
+    state.count = 0;
+    save(); render();
+  };
+
+  $("reset").onclick = () => {
+    if (window.confirm("Dib u bilow tirinta?")) {
+      state.count = 0;
+      state.total = 0;
+      save(); render();
+    }
+  };
+
+  render();
+</script>
+</body>
+</html>
